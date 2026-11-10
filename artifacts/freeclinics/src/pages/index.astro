@@ -1,4 +1,5 @@
 ---
+import { jsonLd } from '../lib/jsonld';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SlidingScaleExplainer from '../components/SlidingScaleExplainer.astro';
 import ClinicSearchForm from '../components/ClinicSearchForm.astro';
@@ -53,8 +54,8 @@ const description  = `freeclinics.us is a directory of free and low-cost health 
 ---
 <BaseLayout title={pageTitle} description={description} canonicalUrl={canonicalUrl}>
   <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(websiteJsonLd)} />
-    <script type="application/ld+json" set:html={JSON.stringify(organizationJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(websiteJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(organizationJsonLd)} />
   </Fragment>
   <main class="site-main site-main--wide">
     <header class="page-intro">

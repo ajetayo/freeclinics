@@ -1,4 +1,5 @@
 ---
+import { jsonLd } from '../lib/jsonld';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getAllClinics } from '../lib/clinics';
 
@@ -36,8 +37,8 @@ const breadcrumbJsonLd = {
 ---
 <BaseLayout title={pageTitle} description={description} canonicalUrl={canonicalUrl} noAds={true}>
   <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(aboutJsonLd)} />
-    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(aboutJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(breadcrumbJsonLd)} />
   </Fragment>
 
   <main class="site-main">

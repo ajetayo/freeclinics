@@ -6,6 +6,8 @@ import { getClinicsByCityState, getClinicsNearCity } from '../../../lib/clinics'
 import { cityTitle } from '../../../lib/titles';
 import { getServicePagesForCity } from '../../../lib/servicePages';
 import { CLINIC_FILTERS, clinicFilterKeys } from '../../../lib/filters';
+import { placeFacts, factRows, cityFaqs } from '../../../lib/placeFacts';
+import { jsonLd } from '../../../lib/jsonld';
 import cities from '../../../data/cities.json';
 import phase1ServiceLocations from '../../../data/phase1-service-locations.json';
 
@@ -105,6 +107,20 @@ const nearbyOutside = clinics.length <= SMALL_CITY_MAX
   ? getClinicsNearCity(city.stateSlug, city.citySlug)
   : [];
 
+// "At a glance" counts and FAQ, all derived from the listings on this page.
+const facts    = placeFacts(clinics);
+const factList = factRows(facts);
+const faqs     = cityFaqs(`${city.cityName}, ${city.stateAbbr}`, city.cityName, facts, nearbyOutside.length);
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+  })),
+};
+
 const pageTitle    = cityTitle(city.cityName, city.stateAbbr, clinics.length);
 const description  = nearbyOutside.length > 0
   ? `${clinics.length} free and low-cost health ${clinics.length === 1 ? 'clinic' : 'clinics'} in ${city.cityName}, ${city.stateAbbr}, plus ${nearbyOutside.length} more within 25 miles — with phone numbers, hours and fees.`
@@ -137,8 +153,9 @@ const itemListJsonLd = {
 ---
 <BaseLayout title={pageTitle} description={description} canonicalUrl={canonicalUrl}>
   <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
-    <script type="application/ld+json" set:html={JSON.stringify(itemListJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(itemListJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(faqJsonLd)} />
   </Fragment>
 
   <main class="site-main site-main--wide">
@@ -160,6 +177,21 @@ const itemListJsonLd = {
           to dedicated pages for the most-searched services in town.
         </p>
       </header>
+
+      <section aria-labelledby="at-a-glance" class="facts">
+        <h2 id="at-a-glance">{city.cityName} at a glance</h2>
+        <table class="facts-table">
+          <tbody>
+            {factList.map((row) => (
+              <tr><th scope="row">{row.label}</th><td>{row.value}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="facts-note">
+          Counts come from the clinic listings on this page, as each clinic describes
+          itself. <a href="/methodology/">How we build and check listings</a>.
+        </p>
+      </section>
 
       {servicePages.length > 0 && (
         <section aria-labelledby="browse-by-service">
@@ -229,6 +261,18 @@ const itemListJsonLd = {
           </ol>
         </section>
       )}
+
+      <section aria-labelledby="faq" class="faq-section">
+        <h2 id="faq">Frequently asked questions</h2>
+        <dl class="faq">
+          {faqs.map((faq) => (
+            <>
+              <dt>{faq.question}</dt>
+              <dd>{faq.answer}</dd>
+            </>
+          ))}
+        </dl>
+      </section>
 
       <section aria-labelledby="other-options">
         <h2 id="other-options">Other ways to find care</h2>

@@ -2,6 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { US_STATES, getState } from '../../lib/constants';
 import cities from '../../data/cities.json';
+import { getClinicsByCityState } from '../../lib/clinics';
+import { placeFacts, factRows, stateFaqs } from '../../lib/placeFacts';
+import { jsonLd } from '../../lib/jsonld';
 
 // ---------------------------------------------------------------------------
 // Routes — one page per state with at least one city in the dataset
@@ -61,7 +64,48 @@ const sortedCities = [...stateCities].sort((a, b) => a.cityName.localeCompare(b.
 const totalClinics = sortedCities.reduce((sum, c) => sum + c.clinicCount, 0);
 
 const canonicalUrl = `https://freeclinics.us/${stateSlug}/`;
-const pageTitle    = `Free & Low-Cost Clinics in ${stateName} | freeclinics.us`;
+const year = new Date().getFullYear();
+// Titles state the count, like the city hubs ("1,021 Free & Low-Cost Clinics in Texas (2026)").
+const pageTitle    = sortedCities.length === 0
+  ? `Free & Low-Cost Clinics in ${stateName} | freeclinics.us`
+  : [
+      `${totalClinics.toLocaleString('en-US')} Free & Low-Cost Clinics in ${stateName} (${year})`,
+      `${totalClinics.toLocaleString('en-US')} Free & Low-Cost Clinics in ${stateName}`,
+      `Free & Low-Cost Clinics in ${stateName}`,
+    ].find((t) => t.length <= 60)!;
+
+// "At a glance" counts and FAQ from the listings in this state's cities.
+const stateClinics = sortedCities.flatMap((c) => getClinicsByCityState(c.stateSlug, c.citySlug));
+const facts    = placeFacts(stateClinics);
+const factList = sortedCities.length > 0
+  ? [{ label: 'Cities with clinics', value: sortedCities.length.toLocaleString('en-US') }, ...factRows(facts)]
+  : [];
+const topCities = [...sortedCities].sort((a, b) => b.clinicCount - a.clinicCount || a.cityName.localeCompare(b.cityName));
+const faqs = sortedCities.length > 0 ? stateFaqs(stateName, sortedCities.length, facts, topCities) : [];
+const faqJsonLd = faqs.length > 0
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      })),
+    }
+  : null;
+const itemListJsonLd = sortedCities.length > 0
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: `Cities in ${stateName} with free and low-cost clinics`,
+      itemListElement: sortedCities.map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: `${c.cityName}, ${c.stateAbbr}`,
+        url: `https://freeclinics.us/${c.stateSlug}/${c.citySlug}/`,
+      })),
+    }
+  : null;
 // Description gracefully handles the no-data case (e.g. a state we cover but
 // haven't sourced clinics for yet) so the page still has a unique meta tag.
 const description  = sortedCities.length === 0
@@ -79,7 +123,9 @@ const breadcrumbJsonLd = {
 ---
 <BaseLayout title={pageTitle} description={description} canonicalUrl={canonicalUrl}>
   <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(breadcrumbJsonLd)} />
+    {itemListJsonLd && <script type="application/ld+json" set:html={jsonLd(itemListJsonLd)} />}
+    {faqJsonLd && <script type="application/ld+json" set:html={jsonLd(faqJsonLd)} />}
   </Fragment>
 
   <main class="site-main site-main--wide">
@@ -108,6 +154,23 @@ const breadcrumbJsonLd = {
         )}
       </header>
 
+      {factList.length > 0 && (
+        <section aria-labelledby="at-a-glance" class="facts">
+          <h2 id="at-a-glance">{stateName} at a glance</h2>
+          <table class="facts-table">
+            <tbody>
+              {factList.map((row) => (
+                <tr><th scope="row">{row.label}</th><td>{row.value}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="facts-note">
+            Counts come from the clinic listings in {stateName}, as each clinic describes
+            itself. <a href="/methodology/">How we build and check listings</a>.
+          </p>
+        </section>
+      )}
+
       {sortedCities.length > 0 && (
         <section aria-labelledby="cities-list">
           <h2 id="cities-list">Cities in {stateName}</h2>
@@ -121,6 +184,20 @@ const breadcrumbJsonLd = {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {faqs.length > 0 && (
+        <section aria-labelledby="faq" class="faq-section">
+          <h2 id="faq">Frequently asked questions</h2>
+          <dl class="faq">
+            {faqs.map((faq) => (
+              <>
+                <dt>{faq.question}</dt>
+                <dd>{faq.answer}</dd>
+              </>
+            ))}
+          </dl>
         </section>
       )}
     </article>

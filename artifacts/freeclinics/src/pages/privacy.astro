@@ -1,4 +1,5 @@
 ---
+import { jsonLd } from '../lib/jsonld';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // TODO(owner): this is a plain-language draft based on what the site actually
@@ -10,7 +11,7 @@ const canonicalUrl = 'https://freeclinics.us/privacy/';
 const pageTitle    = 'Privacy Policy | freeclinics.us';
 const description  = 'What freeclinics.us collects (no accounts, no health forms), how Google ads and analytics use cookies, and how to opt out of personalized ads.';
 const contactEmail = 'hello@freeclinics.us';
-const lastUpdated  = '2026-10-21';
+const lastUpdated  = '2026-11-10';
 
 const lastUpdatedLabel = new Date(`${lastUpdated}T00:00:00Z`).toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
@@ -27,7 +28,7 @@ const breadcrumbJsonLd = {
 ---
 <BaseLayout title={pageTitle} description={description} canonicalUrl={canonicalUrl} noAds={true}>
   <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(breadcrumbJsonLd)} />
   </Fragment>
 
   <main class="site-main">
@@ -146,7 +147,10 @@ const breadcrumbJsonLd = {
         <p>
           Visitors in the European Economic Area, the UK, and Switzerland are
           shown a consent message and can accept or refuse advertising cookies
-          before they are used.
+          before they are used. In those countries, Google Analytics and
+          advertising cookies stay switched off until you accept them; until
+          then, Google receives only cookieless signals that do not identify
+          your browser.
         </p>
       </section>
 

@@ -43,7 +43,11 @@ function contentOf(html) {
     all(html, /<title>([\s\S]*?)<\/title>/g),
     all(html, /(<meta\s+name="(?:description|robots)"[^>]*>)/g),
     all(html, /(<link\s+rel="canonical"[^>]*>)/g),
-    all(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+    // JSON-LD is hashed as parsed-then-reserialized JSON, so escaping (e.g.
+    // "&" written as & by src/lib/jsonld.ts) does not count as a change.
+    [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map((m) => { try { return JSON.stringify(JSON.parse(m[1])); } catch { return m[1]; } })
+      .join('\n'),
   ].join('\n');
   const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? html.match(/<body\b[\s\S]*<\/body>/)?.[0] ?? html;
   const body = main

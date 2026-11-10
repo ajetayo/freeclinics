@@ -1,4 +1,5 @@
 ---
+import { jsonLd } from '../../../lib/jsonld';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SlidingScaleExplainer from '../../../components/SlidingScaleExplainer.astro';
 import StickyActionBar from '../../../components/StickyActionBar.astro';
@@ -195,8 +196,8 @@ const breadcrumbJsonLd = {
 ---
 <BaseLayout title={pageTitle} description={description} canonicalUrl={canonicalUrl} noindex={NOINDEX_SLUGS.has(clinic.slug)}>
   <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(medicalClinicJsonLd)} />
-    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(medicalClinicJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(breadcrumbJsonLd)} />
   </Fragment>
 
   <main class="site-main">

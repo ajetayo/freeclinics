@@ -1,0 +1,196 @@
+---
+import { jsonLd } from '../lib/jsonld';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllClinics } from '../lib/clinics';
+import noindexClinics from '../data/noindex-clinics.json';
+
+// Everything on this page restates what the About page already says, plus
+// counts computed from the dataset at build time. Do not add claims about
+// how often listings are re-checked unless that process actually exists.
+const canonicalUrl = 'https://freeclinics.us/methodology/';
+const pageTitle    = 'How We Build and Check Our Clinic Listings';
+const description  = 'Where freeclinics.us listings come from, how they are checked, what the Free and Sliding scale labels mean, and what we cannot guarantee.';
+const contactEmail = 'hello@freeclinics.us';
+const lastUpdated  = '2026-11-10';
+const lastUpdatedLabel = new Date(`${lastUpdated}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+const clinics = getAllClinics();
+const fmt = (n: number) => n.toLocaleString('en-US');
+const clinicCount = fmt(clinics.length);
+const hoursChecked = clinics.filter((c) => c.hoursCheckedDate);
+const hoursCheckedCount = fmt(hoursChecked.length);
+const latestCheck = hoursChecked.map((c) => c.hoursCheckedDate!).sort().at(-1);
+const hoursCheckedMonth = latestCheck
+  ? new Date(`${latestCheck}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : null;
+const hiddenCount = (noindexClinics as unknown[]).length;
+
+const webPageJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: pageTitle,
+  url: canonicalUrl,
+  description,
+  dateModified: lastUpdated,
+  inLanguage: 'en-US',
+  isPartOf: { '@type': 'WebSite', name: 'freeclinics.us', url: 'https://freeclinics.us/' },
+  publisher: { '@type': 'Organization', name: 'freeclinics.us', url: 'https://freeclinics.us/', email: contactEmail },
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home',        item: 'https://freeclinics.us/' },
+    { '@type': 'ListItem', position: 2, name: 'Methodology', item: canonicalUrl },
+  ],
+};
+---
+<BaseLayout title={pageTitle} description={description} canonicalUrl={canonicalUrl} noAds={true}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={jsonLd(webPageJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(breadcrumbJsonLd)} />
+  </Fragment>
+
+  <main class="site-main">
+    <article class="method-page">
+      <p class="breadcrumb">
+        <a href="/">Home</a> <span aria-hidden="true">›</span> Methodology
+      </p>
+
+      <header class="page-intro">
+        <h1>How we build and check our clinic listings</h1>
+        <p class="updated">Last updated: <time datetime={lastUpdated}>{lastUpdatedLabel}</time></p>
+        <p class="lede">
+          freeclinics.us lists {clinicCount} free and sliding-scale health clinics in the
+          United States. Each listing comes from intake forms and from our editors'
+          research into what the clinic publishes about itself, and is checked when it
+          is added. Hours, fees and services change, so always call the clinic before
+          you go.
+        </p>
+      </header>
+
+      <section class="method-section" aria-labelledby="sources">
+        <h2 id="sources">Where listing details come from</h2>
+        <p>
+          We have built the directory independently over several years. Clinic details
+          come from intake forms and from our editors' own research into information that
+          clinics publish online. We list community health centers, volunteer-run free
+          clinics, health-department clinics, and other providers that offer free or
+          income-based (sliding-scale) care.
+        </p>
+        <p>
+          Each listing records the clinic's address, phone number, website, hours,
+          services, languages, accepted insurance, fee structure and income eligibility,
+          as far as the clinic makes them known.
+        </p>
+      </section>
+
+      <section class="method-section" aria-labelledby="checks">
+        <h2 id="checks">How listings are checked</h2>
+        <p>
+          Every listing is checked by our editorial team when it is added to the
+          directory.
+        </p>
+        {hoursCheckedMonth && (
+          <p>
+            In {hoursCheckedMonth} we re-checked the opening hours of {hoursCheckedCount}{' '}
+            listings against each clinic's own website. Those listings show
+            "Hours checked {hoursCheckedMonth}" and link to the page we checked. Other
+            listings show the hours we have on file, without a check date.
+          </p>
+        )}
+        <p>
+          When a reader reports a mistake or a closed clinic, we review the report and
+          update or remove the listing.
+        </p>
+      </section>
+
+      <section class="method-section" aria-labelledby="labels">
+        <h2 id="labels">What the labels and counts mean</h2>
+        <p>
+          Labels such as <strong>Free</strong>, <strong>Sliding scale</strong>,{' '}
+          <strong>Dental</strong>, <strong>Mental health</strong>,{' '}
+          <strong>Walk-ins</strong> and <strong>Spanish spoken</strong> come from the
+          listing's own fee description, services, languages and hours. A clinic only
+          gets a label when its listing says so; we never assume one.
+        </p>
+        <p>
+          The "at a glance" counts and the answers on city and state pages are
+          calculated from the same listings, so they always match the clinics shown on
+          that page.
+        </p>
+        <p>
+          A sliding scale means what you pay depends on your household income and family
+          size. <a href="/resources/sliding-scale-fees/" class="method-link">How
+          sliding-scale fees work</a>.
+        </p>
+        {hiddenCount > 0 && (
+          <p>
+            If a listed provider turns out not to be a free or low-cost clinic (for
+            example a large academic medical center), we keep its page but hide it from
+            search engines and our sitemap.
+          </p>
+        )}
+      </section>
+
+      <section class="method-section" aria-labelledby="limits">
+        <h2 id="limits">What we cannot guarantee</h2>
+        <ul>
+          <li>That a clinic's hours, fees or services have not changed since we checked.</li>
+          <li>That you will qualify: some clinics serve only their area or set income limits.</li>
+          <li>That a clinic has an appointment available or is still open.</li>
+        </ul>
+        <p>
+          Please call the clinic before you visit. The directory and our{' '}
+          <a href="/resources/" class="method-link">health resources</a> are general
+          information, not medical advice. For a medical emergency, call 911 or go to
+          the nearest emergency room.
+        </p>
+      </section>
+
+      <section class="method-section" aria-labelledby="independence">
+        <h2 id="independence">Independence</h2>
+        <p>
+          freeclinics.us is not a clinic, a health insurer, or a government agency, and
+          it is not affiliated with any of the clinics it lists. Clinics cannot pay to be
+          listed or to rank higher. The site is supported by advertising, which is
+          labeled and kept separate from listings.{' '}
+          <a href="/about/" class="method-link">About freeclinics.us</a>.
+        </p>
+      </section>
+
+      <section class="method-section" aria-labelledby="report">
+        <h2 id="report">Report a mistake</h2>
+        <p>
+          Every clinic page has a "Report an error" link. You can also email{' '}
+          <a href={`mailto:${contactEmail}`} class="method-link">{contactEmail}</a> with
+          the clinic name, what has changed, and any source you have. We review every
+          report.
+        </p>
+      </section>
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  .method-page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+  }
+  .page-intro { margin-bottom: var(--space-6); }
+  .updated { font-size: 0.9rem; color: var(--color-text-muted); margin: 0 0 var(--space-2); }
+  .lede { font-size: 1.05rem; color: var(--color-text-muted); }
+  .method-section {
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .method-section:last-child { border-bottom: none; }
+  .method-section h2 { margin-bottom: var(--space-3); }
+  .method-section p, .method-section li { line-height: 1.7; }
+  .method-section p { margin-bottom: var(--space-3); }
+  .method-link { color: var(--color-primary); font-weight: 600; }
+  .method-link:hover { color: var(--color-primary-dark); }
+</style>

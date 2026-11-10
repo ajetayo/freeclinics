@@ -1,4 +1,5 @@
 ---
+import { jsonLd } from '../../../lib/jsonld';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 
 const canonicalUrl  = 'https://freeclinics.us/resources/first-visit/';
@@ -33,8 +34,8 @@ const breadcrumbJsonLd = {
 ---
 <BaseLayout title={pageTitle} description={description} canonicalUrl={canonicalUrl}>
   <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
-    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(articleJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(breadcrumbJsonLd)} />
   </Fragment>
 
   <main class="site-main resource-main">

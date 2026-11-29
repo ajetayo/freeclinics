@@ -3,6 +3,7 @@ import { jsonLd } from '../../../lib/jsonld';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SlidingScaleExplainer from '../../../components/SlidingScaleExplainer.astro';
 import StickyActionBar from '../../../components/StickyActionBar.astro';
+import Icon from '../../../components/Icon.astro';
 import { getClinicBySlug, getClinicsByService, getNearbyClinics } from '../../../lib/clinics';
 import { US_STATES, getState, getServiceDisplayName } from '../../../lib/constants';
 import { clinicTitle, clinicDescription } from '../../../lib/titles';
@@ -222,7 +223,7 @@ const breadcrumbJsonLd = {
           <ul class="clinic-badges" aria-label="At a glance">
             {badges.map((b) => <li class={`clinic-badges__item clinic-badges__item--${b.kind}`}>{b.label}</li>)}
             {hoursCheckedLabel && (
-              <li class="clinic-badges__item clinic-badges__item--verified">Hours checked {hoursCheckedLabel}</li>
+              <li class="clinic-badges__item clinic-badges__item--verified"><Icon name="check" size={14} /> Hours checked {hoursCheckedLabel}</li>
             )}
           </ul>
         )}
@@ -239,7 +240,7 @@ const breadcrumbJsonLd = {
         <dl class="visit-contact__details">
           {(clinic.streetAddress || clinic.city) && (
             <>
-              <dt>Address</dt>
+              <dt><Icon name="pin" /> Address</dt>
               <dd>
                 {fullAddress}
                 {directionsHref && (
@@ -253,17 +254,17 @@ const breadcrumbJsonLd = {
           )}
           {clinic.phone && (
             <>
-              <dt>Phone</dt>
+              <dt><Icon name="phone" /> Phone</dt>
               <dd><a href={`tel:${clinic.phone.replace(/[^0-9+]/g, '')}`} data-track="phone_call" data-clinic={clinic.slug}>{clinic.phone}</a></dd>
             </>
           )}
           {clinic.website && (
             <>
-              <dt>Website</dt>
+              <dt><Icon name="globe" /> Website</dt>
               <dd><a href={clinic.website} rel="noopener" target="_blank" data-track="clinic_website_click" data-clinic={clinic.slug}>{clinic.website}</a></dd>
             </>
           )}
-          <dt>Hours</dt>
+          <dt><Icon name="clock" /> Hours</dt>
           <dd>
             {hoursLines(clinic.hours).map((line, i) => (<>{i > 0 && <br />}{line}</>))}
             {hoursCheckedLabel && clinic.hoursSource && (
@@ -384,7 +385,7 @@ const breadcrumbJsonLd = {
     border-radius: var(--radius);
     padding: var(--space-4) var(--space-5);
     margin: var(--space-5) 0 var(--space-6);
-    box-shadow: 0 1px 0 var(--color-border);
+    box-shadow: var(--shadow-card);
   }
   .visit-contact__title {
     margin: 0 0 var(--space-3);
@@ -426,11 +427,12 @@ const breadcrumbJsonLd = {
   .clinic-badges__item--cost {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: #fff;
+    color: var(--color-on-primary);
   }
   .clinic-badges__item--verified {
-    border-color: var(--color-verified);
-    color: var(--color-verified);
+    background: var(--color-accent-soft);
+    border-color: transparent;
+    color: var(--color-accent);
   }
   .nearby__list {
     list-style: none;

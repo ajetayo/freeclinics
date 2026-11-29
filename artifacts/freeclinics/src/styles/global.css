@@ -7,15 +7,22 @@
    =========================================================================== */
 
 :root {
+  color-scheme: light dark;
+
   /* color */
   --color-text:         #1a1a1a;
   --color-text-muted:   #4a4a4a;
   --color-bg:           #ffffff;
-  --color-surface:      #f5f7fa;
+  --color-surface:      #f4f7fb;
   --color-border:       #d8dee4;
   --color-primary:      #1a5fb4;
   --color-primary-dark: #154a8c;
-  --color-verified:     #15703f;
+  --color-primary-soft: #e8f0fb;  /* tinted backgrounds: badges, selected rows */
+  --color-on-primary:   #ffffff;  /* text on a --color-primary fill */
+  --color-accent:       #15703f;  /* second brand colour: free / verified / open */
+  --color-accent-soft:  #e6f4ec;
+  --color-verified:     var(--color-accent);
+  --shadow-card:        0 1px 2px rgba(16, 24, 40, 0.06);
 
   /* layout */
   --max-width-text: 720px;
@@ -32,7 +39,25 @@
 
   /* radius */
   --radius-sm: 4px;
-  --radius:    6px;
+  --radius:    8px;
+}
+
+/* Dark mode follows the visitor's system setting; only the tokens change. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-text:         #eceff3;
+    --color-text-muted:   #b3bcc8;
+    --color-bg:           #11151b;
+    --color-surface:      #1a2029;
+    --color-border:       #333c49;
+    --color-primary:      #7db2f0;
+    --color-primary-dark: #a5cbf7;
+    --color-primary-soft: #1c2c44;
+    --color-on-primary:   #0d1b2e;
+    --color-accent:       #5fcf92;
+    --color-accent-soft:  #173325;
+    --shadow-card:        none;
+  }
 }
 
 /* ---------- reset-ish base ---------- */
@@ -49,7 +74,7 @@ html {
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
                Helvetica, Arial, sans-serif;
   line-height: 1.6;
   color: var(--color-text);
@@ -61,15 +86,17 @@ body {
 /* ---------- type scale ---------- */
 
 h1, h2, h3, h4 {
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--color-text);
   margin: 0 0 var(--space-3);
+  text-wrap: balance;
 }
-h1 { font-size: 1.765rem; } /* ~30px */
-h2 { font-size: 1.294rem; } /* ~22px */
-h3 { font-size: 1.059rem; } /* ~18px */
-h4 { font-size: 1rem;     }
+h1 { font-size: clamp(1.55rem, 1.2rem + 1.6vw, 1.9rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.3rem; letter-spacing: -0.01em; margin-top: var(--space-6); }
+h3 { font-size: 1.06rem; font-weight: 600; }
+h4 { font-size: 1rem; font-weight: 600; }
+section > h2:first-child, header + h2 { margin-top: 0; }
 
 p, ul, ol, dl { margin: 0 0 var(--space-4); }
 

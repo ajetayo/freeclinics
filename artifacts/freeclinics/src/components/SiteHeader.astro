@@ -1,49 +1,65 @@
 ---
-// Site-wide header. Plain text wordmark + tagline, no nav (yet — we don't
-// have About/Contact/etc to link to). Subtle bottom border so the page body
-// has a visual anchor to start from.
+// Site-wide header: logo mark + wordmark on the left, two primary links on
+// the right. The mark is inline SVG (no request) and uses currentColor-free
+// brand tokens so it follows light/dark mode.
 ---
 <header class="site-header">
   <div class="site-header__inner">
     <a href="/" class="site-header__brand" aria-label="freeclinics.us — home">
-      <span class="site-header__wordmark">freeclinics.us</span>
+      <svg class="site-header__mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <path class="mark-pin" d="M16 1.5C10 1.5 5.5 6.2 5.5 12c0 7.6 10.5 18.5 10.5 18.5S26.5 19.6 26.5 12C26.5 6.2 22 1.5 16 1.5z"/>
+        <path class="mark-cross" d="M14.2 6.500h3.600v3.700h3.700v3.600h-3.700v3.700h-3.600v-3.700h-3.700v-3.600h3.700z"/>
+      </svg>
+      <span class="site-header__wordmark">freeclinics<span class="site-header__tld">.us</span></span>
     </a>
-    <p class="site-header__tagline">Find free and low-cost clinics near you</p>
+    <nav class="site-header__nav" aria-label="Main">
+      <a href="/near-me/">Near me</a>
+      <a href="/resources/">Guides</a>
+    </nav>
   </div>
 </header>
 
 <style>
   .site-header {
+    border-top: 3px solid var(--color-primary);
     border-bottom: 1px solid var(--color-border);
     background: var(--color-bg);
   }
   .site-header__inner {
     max-width: var(--max-width-wide);
     margin: 0 auto;
-    padding: var(--space-3) var(--space-4);
-    min-height: 60px;
+    padding: var(--space-2) var(--space-4);
+    min-height: 56px;
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
   }
   .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
     text-decoration: none;
     color: var(--color-text);
     font-weight: 700;
-    font-size: 1.125rem;
-    line-height: 1.4;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
   }
-  .site-header__brand:hover .site-header__wordmark {
-    color: var(--color-primary-dark);
+  .site-header__mark { flex: none; }
+  .mark-pin   { fill: var(--color-primary); }
+  .mark-cross { fill: var(--color-bg); }
+  .site-header__tld { color: var(--color-primary); }
+  .site-header__nav { display: flex; gap: var(--space-4); }
+  .site-header__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
   }
-  .site-header__wordmark { color: var(--color-primary); }
-  .site-header__tagline {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-  }
-  @media (max-width: 480px) {
-    .site-header__tagline { font-size: 0.88rem; }
-  }
+  .site-header__nav a:hover { color: var(--color-primary); text-decoration: underline; }
 </style>

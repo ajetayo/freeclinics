@@ -10,6 +10,7 @@ import { clinicTitle, clinicDescription } from '../../../lib/titles';
 import { hoursLabel, hoursLines, hasTimes, openingHoursSpecification } from '../../../lib/hours';
 import { getServicePagesForCity } from '../../../lib/servicePages';
 import { CLINIC_FILTERS } from '../../../lib/filters';
+import { clinicFaqs } from '../../../lib/clinicFaqs';
 import { feeSummary } from '../../../lib/titles';
 import type { Clinic } from '../../../lib/types';
 import clinicSlugs from '../../../data/clinic-slugs.json';
@@ -116,6 +117,17 @@ const ledeLead = ({
 const reportHref = `mailto:hello@freeclinics.us?subject=${encodeURIComponent(`Correction: ${clinic.name}`)}`
   + `&body=${encodeURIComponent(`Page: https://freeclinics.us/clinic/${clinic.slug}/\n\nWhat's wrong or out of date:\n\n`)}`;
 
+const faqs = clinicFaqs(clinic);
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+  })),
+};
+
 const hoursText    = hoursLabel(clinic.hours);
 const hoursHaveTimes = hasTimes(clinic.hours);
 const pageTitle    = clinicTitle(clinic);
@@ -199,6 +211,7 @@ const breadcrumbJsonLd = {
   <Fragment slot="head">
     <script type="application/ld+json" set:html={jsonLd(medicalClinicJsonLd)} />
     <script type="application/ld+json" set:html={jsonLd(breadcrumbJsonLd)} />
+    {faqs.length > 0 && <script type="application/ld+json" set:html={jsonLd(faqJsonLd)} />}
   </Fragment>
 
   <main class="site-main">
@@ -323,6 +336,20 @@ const breadcrumbJsonLd = {
         <section aria-labelledby="service-area">
           <h2 id="service-area">Service area</h2>
           <p>{clinic.serviceArea}</p>
+        </section>
+      )}
+
+      {faqs.length > 0 && (
+        <section aria-labelledby="faq" class="faq-section">
+          <h2 id="faq">Questions about {clinic.name}</h2>
+          <dl class="faq">
+            {faqs.map((faq) => (
+              <>
+                <dt>{faq.question}</dt>
+                <dd>{faq.answer}</dd>
+              </>
+            ))}
+          </dl>
         </section>
       )}
 

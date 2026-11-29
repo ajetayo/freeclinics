@@ -206,3 +206,12 @@ button:focus-visible,
 .faq-section { margin-top: var(--space-6); }
 .faq dt { font-weight: 600; margin-top: var(--space-3); }
 .faq dd { margin: var(--space-1) 0 0; }
+
+/* ---------- "Looking for {City}, {ST}?" link on same-name city pages ---------- */
+
+.same-name {
+  background: var(--color-primary-soft);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+}

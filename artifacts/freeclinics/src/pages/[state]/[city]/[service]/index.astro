@@ -6,6 +6,7 @@ import { getState, getServiceDisplayName, toTitleCase } from '../../../../lib/co
 import type { Clinic } from '../../../../lib/types';
 import { getClinicsByCityState, getClinicsByService, getClinicsNearCity } from '../../../../lib/clinics';
 import { getServiceCombos } from '../../../../lib/servicePages';
+import { biggerSameNameCities } from '../../../../lib/sameName';
 import { SERVICE_FAQS } from '../../../../data/service-faqs';
 import serviceTaxonomy from '../../../../data/service-taxonomy.json';
 
@@ -60,6 +61,7 @@ const HIV_TERMS = new Set((serviceTaxonomy as Record<string, string[]>)['hiv-tes
 const testsHiv = (c: Clinic) => service === 'std-testing' && c.services.some((s) => HIV_TERMS.has(s));
 const hivCount = clinics.filter(testsHiv).length;
 
+const sameName = biggerSameNameCities(state, city, service);
 const n = clinics.length;
 const clinicWord = n === 1 ? 'clinic' : 'clinics';
 const h1            = `Free & Low-Cost ${displayService} Clinics in ${titleCity}, ${stateAbbr}`;
@@ -154,6 +156,14 @@ const faqJsonLd = hasFaqs
         <h1>{h1}</h1>
         <p class="lede">{ledeText}</p>
       </header>
+
+      {sameName.length > 0 && (
+        <p class="same-name">
+          Looking for {sameName.map((c, i) => (
+            <>{i > 0 && ' or '}<a href={c.href}>{displayService} in {c.cityName}, {c.stateAbbr}</a></>
+          ))}?
+        </p>
+      )}
 
       <SlidingScaleExplainer compact />
 

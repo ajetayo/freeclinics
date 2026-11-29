@@ -5,6 +5,7 @@ import { US_STATES, getServiceDisplayName, getState } from '../../../lib/constan
 import { getClinicsByCityState, getClinicsNearCity } from '../../../lib/clinics';
 import { cityTitle } from '../../../lib/titles';
 import { getServicePagesForCity } from '../../../lib/servicePages';
+import { biggerSameNameCities } from '../../../lib/sameName';
 import { CLINIC_FILTERS, clinicFilterKeys } from '../../../lib/filters';
 import { placeFacts, factRows, cityFaqs } from '../../../lib/placeFacts';
 import { jsonLd } from '../../../lib/jsonld';
@@ -89,6 +90,7 @@ const clinics = getClinicsByCityState(city.stateSlug, city.citySlug)
 const stateUrl     = `https://freeclinics.us/${city.stateSlug}/`;
 const canonicalUrl = `https://freeclinics.us/${city.stateSlug}/${city.citySlug}/`;
 const servicePages = getServicePagesForCity(city.stateSlug, city.citySlug);
+const sameName = biggerSameNameCities(city.stateSlug, city.citySlug);
 
 // Filters (city pages with 4+ clinics): only filters that match at least one
 // clinic here, each with its count.
@@ -177,6 +179,14 @@ const itemListJsonLd = {
           to dedicated pages for the most-searched services in town.
         </p>
       </header>
+
+      {sameName.length > 0 && (
+        <p class="same-name">
+          Looking for {sameName.map((c, i) => (
+            <>{i > 0 && ' or '}<a href={c.href}>{c.cityName}, {c.stateAbbr}</a> ({c.clinicCount} clinics)</>
+          ))}?
+        </p>
+      )}
 
       <section aria-labelledby="at-a-glance" class="facts">
         <h2 id="at-a-glance">{city.cityName} at a glance</h2>

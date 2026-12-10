@@ -12,7 +12,7 @@ export const SERVICE_FAQS: Record<string, FAQ[]> = {
     {
       question: 'Can I get tested for STDs without insurance?',
       answer:
-        "Yes. The clinics listed here serve uninsured patients, and most charge on a sliding scale based on your household income, so testing may be free or low-cost depending on what you earn. Each listing shows the clinic's fee structure; call ahead to confirm what testing costs there.",
+        "Each listing on this page shows whether the clinic sees uninsured patients and how it sets its fees. Many charge on a sliding scale based on household income, so call ahead to confirm what testing costs there.",
     },
     {
       question: 'Do these clinics also test for HIV?',

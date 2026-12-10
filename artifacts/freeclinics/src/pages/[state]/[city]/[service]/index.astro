@@ -8,6 +8,7 @@ import { getClinicsByCityState, getClinicsByService, getClinicsNearCity } from '
 import { getServiceCombos } from '../../../../lib/servicePages';
 import { biggerSameNameCities } from '../../../../lib/sameName';
 import { SERVICE_FAQS } from '../../../../data/service-faqs';
+import { insuranceLabels, languageLabels } from '../../../../lib/clinicCopy';
 import serviceTaxonomy from '../../../../data/service-taxonomy.json';
 
 // ---------------------------------------------------------------------------
@@ -76,14 +77,50 @@ const descriptionCore = `${n} free and low-cost ${clinicWord} offering ${service
 const description   = [`${descriptionCore}. Phone numbers, hours, fees and eligibility for each.`, `${descriptionCore}.`]
   .find((d) => d.length <= 155) ?? `${descriptionCore}.`;
 
-const ledeText = `${n} ${clinicWord} in ${titleCity} ${n === 1 ? 'offers' : 'offer'} ${serviceInText} on a free or sliding-scale basis, so what you pay depends on your income`
-  + (nearby.length > 0 ? `, and ${nearby.length} more within 25 miles ${nearby.length === 1 ? 'is' : 'are'} listed further down` : '')
-  + '.'
-  + (hivCount > 0 ? ` ${hivCount === n ? (n === 1 ? 'It also tests' : 'All of them also test') : `${hivCount} of them also test`} for HIV.` : '')
-  + ' Call ahead to confirm hours and what your visit will cost.';
+// Opening paragraph, written from the clinics on this page.
+const numWord = (x: number) => (x < 10 ? ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][x] : String(x));
+const capFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const slidingCount   = clinics.filter((c) => /sliding/i.test(c.feeStructure ?? '')).length;
+const freeCount      = clinics.filter((c) => /free|no fee|donation/i.test(c.feeStructure ?? '')).length;
+const uninsuredCount = clinics.filter((c) => c.insuranceAccepted.some((i) => /^uninsured( only)?$/i.test(i.trim()))).length;
+const allOr = (x: number) => (x === n ? (n === 2 ? 'both' : `all ${numWord(n)}`) : numWord(x));
+const feeParts = [
+  freeCount > 0 ? `${allOr(freeCount)} ${freeCount === 1 && n > 1 ? 'is' : 'are'} listed as free` : '',
+  slidingCount > 0 ? `${allOr(slidingCount)} charge${slidingCount === 1 && n > 1 ? 's' : ''} by income on a sliding scale` : '',
+].filter(Boolean);
+const ledeSentences = n === 1
+  ? [
+      `${clinics[0].name} is the one clinic we list in ${titleCity} that offers ${serviceInText}.`,
+      freeCount ? 'It is listed as free.' : slidingCount ? 'It charges by income on a sliding scale.' : '',
+      hivCount ? 'It also tests for HIV.' : '',
+    ]
+  : [
+      `${titleCity} has ${numWord(n)} free and low-cost clinics that offer ${serviceInText}.`,
+      feeParts.length > 0 ? `${capFirst(feeParts.join(' and '))}.` : '',
+      hivCount > 0 ? `${hivCount === n ? (n === 2 ? 'Both also test' : 'All of them also test') : `${capFirst(numWord(hivCount))} also test${hivCount === 1 ? 's' : ''}`} for HIV.` : '',
+    ];
+if (nearby.length > 0) {
+  // The nearby list is capped at 8, so at the cap we say "nearest" rather than imply a total.
+  ledeSentences.push(nearby.length >= 8
+    ? `The ${numWord(nearby.length)} nearest others, all within 25 miles, are listed further down.`
+    : `${capFirst(numWord(nearby.length))} more within 25 miles ${nearby.length === 1 ? 'is' : 'are'} listed further down.`);
+}
+ledeSentences.push('Call ahead to confirm hours and what your visit will cost.');
+const ledeText = ledeSentences.filter(Boolean).join(' ').replace(/\.\.(?!\.)/g, '.');
 const canonicalUrl  = `https://freeclinics.us/${state}/${city}/${service}/`;
 
-const faqs = SERVICE_FAQS[service] ?? [];
+// The first STD-testing answer is written from this page's own clinics; the
+// rest are the same sourced answers on every page.
+const share = (x: number) => (x === n ? (n === 1 ? clinics[0].name : n === 2 ? 'Both clinics on this page' : `All ${n} clinics on this page`) : `${x} of the ${n} clinics on this page`);
+const localUninsuredFaq = service === 'std-testing' && uninsuredCount > 0
+  ? {
+      question: `Can I get tested for STDs in ${titleCity} without insurance?`,
+      answer: `Yes. ${share(uninsuredCount)} ${uninsuredCount === 1 ? 'sees' : 'see'} patients without insurance`
+        + (slidingCount > 0 ? `, and ${slidingCount === n ? (n === 1 ? 'it charges' : n === 2 ? 'both charge' : 'all charge') : `${numWord(slidingCount)} charge${slidingCount === 1 ? 's' : ''}`} on a sliding scale based on household income` : '')
+        + ". Each listing shows the clinic's fee structure; call ahead to confirm what testing costs there.",
+    }
+  : null;
+const faqs = (SERVICE_FAQS[service] ?? []).map((faq, i) => (i === 0 && localUninsuredFaq ? localUninsuredFaq : faq));
 const hasFaqs = faqs.length > 0;
 
 // ---------------------------------------------------------------------------
@@ -168,7 +205,7 @@ const faqJsonLd = hasFaqs
       <SlidingScaleExplainer compact />
 
       <section aria-labelledby="clinic-list">
-        <h2 id="clinic-list">{displayService} clinics in {titleCity}, {stateAbbr}</h2>
+        <h2 id="clinic-list">{capFirst(serviceInText)} clinics in {titleCity}, {stateAbbr}</h2>
         <ol class="clinic-list">
           {clinics.map((clinic) => (
             <li class="clinic-card">
@@ -197,10 +234,10 @@ const faqJsonLd = hasFaqs
 
               <dl class="clinic-card__details">
                 {clinic.services.length > 0 && (<><dt>Services offered</dt><dd><ul>{clinic.services.map((s) => (<li>{s}</li>))}</ul></dd></>)}
-                {clinic.languages.length > 0 && (<><dt>Languages spoken</dt><dd>{clinic.languages.join(', ')}</dd></>)}
+                {clinic.languages.length > 0 && (<><dt>Languages spoken</dt><dd>{languageLabels(clinic).join(', ').replace(/^o/, 'O')}</dd></>)}
                 {clinic.feeStructure && (<><dt>Fee structure</dt><dd>{clinic.feeStructure}</dd></>)}
                 {clinic.incomeEligibility && (<><dt>Income eligibility</dt><dd>{clinic.incomeEligibility}</dd></>)}
-                {clinic.insuranceAccepted.length > 0 && (<><dt>Insurance accepted</dt><dd>{clinic.insuranceAccepted.join('; ')}</dd></>)}
+                {clinic.insuranceAccepted.length > 0 && (<><dt>Insurance accepted</dt><dd>{insuranceLabels(clinic).join(', ')}</dd></>)}
                 {clinic.hours && (<><dt>Hours</dt><dd>{clinic.hours}</dd></>)}
                 {clinic.serviceArea && (<><dt>Service area</dt><dd>{clinic.serviceArea}</dd></>)}
               </dl>

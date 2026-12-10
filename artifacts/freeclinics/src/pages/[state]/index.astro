@@ -110,7 +110,7 @@ const itemListJsonLd = sortedCities.length > 0
 // haven't sourced clinics for yet) so the page still has a unique meta tag.
 const description  = sortedCities.length === 0
   ? `Free and low-cost health clinic directory for ${stateName} (${stateAbbr}). Verified listings are being added — check back soon for clinics with hours, fees, and contact information.`
-  : `Directory of ${totalClinics.toLocaleString()} free and low-cost health clinics in ${stateName} across ${sortedCities.length.toLocaleString()} cities. Browse by city to find verified hours, fees, and contact information.`;
+  : `Directory of ${totalClinics.toLocaleString()} free and low-cost health clinics in ${stateName} across ${sortedCities.length.toLocaleString()} cities. Browse by city for addresses, phone numbers, fees and hours.`;
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -148,8 +148,8 @@ const breadcrumbJsonLd = {
             {totalClinics.toLocaleString()} free and low-cost health clinics
             across {sortedCities.length.toLocaleString()}{' '}
             {sortedCities.length === 1 ? 'city' : 'cities'} in {stateName} ({stateAbbr}).
-            Pick a city below to see verified addresses, phone numbers, hours,
-            and fee structures.
+            Pick a city below to see each clinic's address, phone number, fees
+            and hours.
           </p>
         )}
       </header>

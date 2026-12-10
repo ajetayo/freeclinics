@@ -11,6 +11,7 @@ import { hoursLabel, hoursLines, hasTimes, openingHoursSpecification } from '../
 import { getServicePagesForCity } from '../../../lib/servicePages';
 import { CLINIC_FILTERS } from '../../../lib/filters';
 import { clinicFaqs } from '../../../lib/clinicFaqs';
+import { clinicLede, hoursForDescription, insuranceLabels, languageLabels } from '../../../lib/clinicCopy';
 import { feeSummary } from '../../../lib/titles';
 import type { Clinic } from '../../../lib/types';
 import clinicSlugs from '../../../data/clinic-slugs.json';
@@ -106,13 +107,6 @@ const badges: Array<{ label: string; kind: 'cost' | 'feature' | 'verified' }> = 
     .map((f) => ({ label: f.label, kind: 'feature' as const })),
 ];
 
-const ledeLead = ({
-  'Free': 'Free health care',
-  'Sliding scale': 'Sliding-scale health care, priced by income,',
-  'Financial assistance': 'Health care with financial assistance',
-  'Low cost': 'Low-cost health care',
-} as Record<string, string>)[feeBadge ?? ''] ?? 'Health care';
-
 // "Report an error" opens an email with the clinic and page already filled in.
 const reportHref = `mailto:hello@freeclinics.us?subject=${encodeURIComponent(`Correction: ${clinic.name}`)}`
   + `&body=${encodeURIComponent(`Page: https://freeclinics.us/clinic/${clinic.slug}/\n\nWhat's wrong or out of date:\n\n`)}`;
@@ -131,7 +125,7 @@ const faqJsonLd = {
 const hoursText    = hoursLabel(clinic.hours);
 const hoursHaveTimes = hasTimes(clinic.hours);
 const pageTitle    = clinicTitle(clinic);
-const description  = clinicDescription(clinic, hoursText);
+const description  = clinicDescription(clinic, hoursForDescription(clinic));
 const canonicalUrl = `https://freeclinics.us/clinic/${clinic.slug}/`;
 
 const directionsHref = (() => {
@@ -240,10 +234,7 @@ const breadcrumbJsonLd = {
             )}
           </ul>
         )}
-        <p class="lede">
-          {ledeLead} in {clinic.city}, {stateName}. Call ahead to confirm hours and
-          what your visit will cost.
-        </p>
+        <p class="lede">{clinicLede(clinic, stateName)}</p>
       </header>
 
       {/* Visit & contact — emphasized callout box. The most actionable info on
@@ -288,7 +279,7 @@ const breadcrumbJsonLd = {
             )}
             {!hoursHaveTimes && clinic.phone && (
               <span class="hours-note">
-                Exact times aren't listed —{' '}
+                {/^call for hours$/i.test(hoursText) ? "We don't have hours on file:" : "Exact times aren't listed:"}{' '}
                 <a href={`tel:${clinic.phone.replace(/[^0-9+]/g, '')}`} data-track="phone_call" data-clinic={clinic.slug}>call {clinic.phone}</a>{' '}
                 to confirm before you go.
               </span>
@@ -321,14 +312,14 @@ const breadcrumbJsonLd = {
       {clinic.languages.length > 0 && (
         <section aria-labelledby="languages">
           <h2 id="languages">Languages spoken</h2>
-          <p>{clinic.languages.join(', ')}</p>
+          <p>{languageLabels(clinic).join(', ').replace(/^o/, 'O')}</p>
         </section>
       )}
 
       {clinic.insuranceAccepted.length > 0 && (
         <section aria-labelledby="insurance">
           <h2 id="insurance">Insurance accepted</h2>
-          <p>{clinic.insuranceAccepted.join('; ')}</p>
+          <p>{insuranceLabels(clinic).join(', ')}</p>
         </section>
       )}
 

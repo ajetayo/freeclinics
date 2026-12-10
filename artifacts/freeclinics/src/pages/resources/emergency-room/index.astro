@@ -3,10 +3,10 @@ import { jsonLd } from '../../../lib/jsonld';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 
 const canonicalUrl  = 'https://freeclinics.us/resources/emergency-room/';
-const pageTitle     = 'When to Use the ER (and What It Costs Uninsured) | freeclinics.us';
+const pageTitle     = 'When to Use the ER, and What It Costs Without Insurance';
 const description   = 'EMTALA rights, when to go to the ER vs. urgent care, ER cost ranges for uninsured patients, and how to handle the bill.';
 const datePublished = '2026-05-18';
-const dateModified  = '2026-05-18';
+const dateModified  = '2026-12-09';
 const headline      = 'When to Use the Emergency Room (and What It Costs Uninsured)';
 
 const articleJsonLd = {
@@ -52,9 +52,7 @@ const breadcrumbJsonLd = {
         <h1>{headline}</h1>
         <p class="lede">
           The ER is the most expensive place in the U.S. healthcare system, and it's also
-          the one place that legally cannot turn you away in a true emergency. This page
-          covers both sides of that: when you actually need the ER, and what to do about
-          the bill afterward.
+          the one place that legally cannot turn you away in a true emergency. This guide explains when you need the ER and what to do about the bill afterward.
         </p>
       </header>
 
@@ -99,8 +97,7 @@ const breadcrumbJsonLd = {
           <li><strong>Poisoning or overdose</strong> — also call <strong>Poison Control at 1-800-222-1222</strong></li>
         </ul>
         <p>
-          Don't second-guess yourself on these. EMTALA exists because the alternative —
-          people dying outside hospitals because of inability to pay — was unacceptable.
+          Don't second-guess yourself on these.
         </p>
       </section>
 
@@ -154,13 +151,13 @@ const breadcrumbJsonLd = {
           <li><strong>You have a right to be evaluated and stabilized regardless of insurance.</strong> Don't let anyone tell you otherwise.</li>
           <li><strong>Ask to speak with a hospital social worker or financial counselor</strong> during your visit or before discharge. They can start your application for financial assistance / charity care right then.</li>
           <li><strong>Don't sign payment plans or applications for medical credit cards under duress.</strong> Take paperwork home; you can return signed documents later.</li>
-          <li><strong>Ask about Medicaid retroactive enrollment.</strong> If you might qualify for Medicaid, applying immediately (or even the same day) can have your ER visit covered retroactively.</li>
+          <li><strong>Ask about Medicaid retroactive enrollment.</strong> If you might qualify, apply right away. Medicaid can pay for care you received shortly before you applied, so a recent ER visit may be covered.</li>
         </ul>
       </section>
 
       <section aria-labelledby="after-the-visit">
         <h2 id="after-the-visit">After the visit</h2>
-        <p>The bills will come. Here's the order of operations:</p>
+        <p>The bills will come. Deal with them in this order:</p>
         <p>
           <strong>1. Request an itemized bill.</strong> The initial "amount due" letter is
           not an itemized bill. Call billing and ask for a fully itemized bill with billing
@@ -179,8 +176,7 @@ const breadcrumbJsonLd = {
           you that financial assistance exists, but the notification is often buried.
         </p>
         <p>
-          <strong>3. Check the bill for errors.</strong> Hospital bills are wrong an alarming
-          portion of the time. Look for:
+          <strong>3. Check the bill for errors.</strong> Hospital bills often contain mistakes. Look for:
         </p>
         <ul>
           <li>Services or tests you don't remember receiving</li>
@@ -204,9 +200,7 @@ const breadcrumbJsonLd = {
           pay a hospital bill that the hospital would accept in installments.
         </p>
         <p>
-          <strong>6. Apply for retroactive Medicaid.</strong> In many states, Medicaid can
-          cover bills up to 90 days before your application date. If your ER visit was recent
-          and you might qualify for Medicaid, apply now — see our{' '}
+          <strong>6. Apply for retroactive Medicaid.</strong> Medicaid can pay for care you received shortly before you applied. If you apply before January 1, 2027, that can reach back up to three months. For applications from that date on, federal law limits it to one month for adults covered under Medicaid expansion and two months for everyone else. If your ER visit was recent and you might qualify, apply now. See our{' '}
           <a href="/resources/medicaid-application/">Medicaid application guide</a>.
         </p>
       </section>
@@ -216,27 +210,23 @@ const breadcrumbJsonLd = {
         <p>A few things that make a bad situation worse:</p>
         <ul>
           <li><strong>Don't ignore the bill.</strong> Unanswered bills go to collections, where they're harder to negotiate and can damage your credit.</li>
-          <li><strong>Don't sign up for high-interest medical credit cards</strong> (like CareCredit) without understanding the terms. Deferred-interest promotions can backfire enormously.</li>
+          <li><strong>Don't sign up for high-interest medical credit cards</strong> (like CareCredit) without understanding the terms. Deferred-interest promotions can backfire badly.</li>
           <li><strong>Don't pay the chargemaster price.</strong> It's the asking price, not the real price. Almost everyone — insurance, Medicaid, Medicare — pays a fraction of it.</li>
-          <li><strong>Don't give up.</strong> Hospital billing departments process thousands of disputes and applications. They expect people to push back. The squeaky wheel really does get the discount.</li>
+          <li><strong>Keep at it.</strong> Hospital billing departments handle disputes and applications every day, and they expect people to push back.</li>
         </ul>
       </section>
 
       <section aria-labelledby="note-er">
-        <h2 id="note-er">A note on this guide</h2>
+        <h2 id="note-er">If you need more help</h2>
         <p>
-          The U.S. emergency care system is functional but expensive and inequitable. EMTALA
-          ensures everyone gets emergency care; financial assistance laws ensure most people
-          don't have to pay full price. But you have to know the laws exist and exercise the
-          rights they create. The information above is a starting point; for complex
-          situations, free legal aid (search <strong>LawHelp.org</strong>) and patient
+          EMTALA gets you emergency care, and the financial assistance rules mean most people don't have to pay full price, but only if you ask. For the full process, see our <a href="/resources/payment/">guide to medical bills you can't afford</a>. For complicated cases, free legal aid (search <strong>LawHelp.org</strong>) and patient
           advocates (the <strong>Patient Advocate Foundation</strong>) can help with specific
           cases.
         </p>
       </section>
 
       <footer class="page-footer">
-        <p><span class="verified-line">Last updated:</span> May 18, 2026</p>
+        <p><span class="verified-line">Last updated:</span> December 9, 2026</p>
         <p class="editorial-note">
           If you spot something out of date, <a href="/contact/">please let us know</a>.
         </p>

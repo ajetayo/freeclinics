@@ -156,14 +156,14 @@ export function feeSummary(feeStructure: string | null): string | null {
 }
 
 /** Meta description built from the clinic's own data, trimmed to <= 155 chars by dropping parts. */
-export function clinicDescription(clinic: Clinic, hoursText: string): string {
+export function clinicDescription(clinic: Clinic, hoursClause: string | null): string {
   const name = clinicShortName(clinic);
   const fee = feeSummary(clinic.feeStructure);
   const parts = [
     `${name} in ${clinic.city}, ${clinic.stateAbbr}.`,
     fee ? `${fee}.` : null,
     clinic.phone ? `Call ${clinic.phone}.` : null,
-    `Hours: ${hoursText}.`,
+    hoursClause,
     'Services, eligibility, insurance and directions.',
   ].filter((p): p is string => Boolean(p));
 

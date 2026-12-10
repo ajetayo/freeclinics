@@ -7,7 +7,7 @@ import { cityTitle } from '../../../lib/titles';
 import { getServicePagesForCity } from '../../../lib/servicePages';
 import { biggerSameNameCities } from '../../../lib/sameName';
 import { CLINIC_FILTERS, clinicFilterKeys } from '../../../lib/filters';
-import { placeFacts, factRows, cityFaqs } from '../../../lib/placeFacts';
+import { placeFacts, factRows, cityFaqs, cityLede } from '../../../lib/placeFacts';
 import { jsonLd } from '../../../lib/jsonld';
 import cities from '../../../data/cities.json';
 import phase1ServiceLocations from '../../../data/phase1-service-locations.json';
@@ -112,6 +112,7 @@ const nearbyOutside = clinics.length <= SMALL_CITY_MAX
 // "At a glance" counts and FAQ, all derived from the listings on this page.
 const facts    = placeFacts(clinics);
 const factList = factRows(facts);
+const lede     = cityLede(city.cityName, facts, nearbyOutside.length);
 const faqs     = cityFaqs(`${city.cityName}, ${city.stateAbbr}`, city.cityName, facts, nearbyOutside.length);
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -172,12 +173,7 @@ const itemListJsonLd = {
 
       <header class="page-intro">
         <h1>Free &amp; Low-Cost Clinics in {city.cityName}, {city.stateAbbr}</h1>
-        <p class="lede">
-          This page lists {city.clinicCount} free and low-cost health{' '}
-          {city.clinicCount === 1 ? 'clinic' : 'clinics'} in {city.cityName},{' '}
-          {city.stateAbbr} — with verified addresses, hours, accepted insurance, and links
-          to dedicated pages for the most-searched services in town.
-        </p>
+        <p class="lede">{lede}</p>
       </header>
 
       {sameName.length > 0 && (
